@@ -1,94 +1,110 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal, TouchableWithoutFeedback } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { View, Modal, Pressable, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { AppText, Divider, RatingBadge } from '../ui';
+import { colors, radius, spacing, shadow } from '../../theme';
 
+/**
+ * InfoModal — 店家資訊 bottom sheet(地址 / 打烊 / 評分 / 取餐)
+ */
+function InfoModal({ modalVisible, setModalVisible, data }) {
+  if (!data) return null;
 
-function InfoModal({modalVisible, setModalVisible, data}) {
+  const close = () => setModalVisible(false);
+
+  const Row = ({ icon, children }) => (
+    <View style={styles.infoRow}>
+      <Icon name={icon} size={22} color={colors.primary} style={styles.rowIcon} />
+      <AppText variant="body" style={styles.rowText}>
+        {children}
+      </AppText>
+    </View>
+  );
+
   return (
-    <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-        Alert.alert("Modal has been closed.");
-        setModalVisible(!modalVisible);
-        }}
-    >
-        <TouchableWithoutFeedback onPress={() => setModalVisible(!modalVisible)}>
-        <View style={styles.centeredView}>
-            <View style={styles.modalView}>
-                <Text style={styles.modalTitle}>{data.name}</Text>
-                <Text style={styles.modalType}>{data.type}</Text>
-                <Text style={styles.modalText}><Icon name="map-marker" size={25}/>    {data.address}</Text>
-                <View
-                style={{
-                    borderBottomColor: 'gray',
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    marginTop: 25,
-                    marginBottom: 25,
-                }}
-                />
-                <Text style={styles.modalText}><Icon name="clock-outline" size={25}/>    打烊時間：{data.closingTime}</Text>
-                <View
-                style={{
-                    borderBottomColor: 'gray',
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    marginTop: 25,
-                    marginBottom: 25,
-                }}
-                />
-                <Text style={styles.modalText}><Icon name="star" size={25}/>    {data.rating}({data.score}+評分)</Text>
-                <View
-                style={{
-                    borderBottomColor: 'gray',
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    marginTop: 25,
-                    marginBottom: 25,
-                }}
-                />
-                <Text>[本店開立紙本發票]本商店肉品原產地資訊標示於餐點描述中，本平台借鑑Uber Eat，稍有相似，純屬巧合。</Text>
-            </View>
-        </View>
-        </TouchableWithoutFeedback>
+    <Modal animationType="slide" transparent visible={modalVisible} onRequestClose={close}>
+      <Pressable style={styles.backdrop} onPress={close}>
+        <Pressable style={styles.sheet} onPress={() => {}}>
+          <View style={styles.handle} />
+          <Pressable
+            onPress={close}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="關閉"
+            style={styles.closeBtn}
+          >
+            <Icon name="close" size={22} color={colors.textMuted} />
+          </Pressable>
+
+          <AppText variant="h2">{data.name}</AppText>
+          <AppText variant="label" color="muted" style={styles.type}>
+            {data.type}
+          </AppText>
+
+          <Divider spacingV={spacing.md} />
+          <Row icon="location-outline">{data.address}</Row>
+          <Row icon="time-outline">打烊時間:{data.closingTime}</Row>
+          {data.pickup ? <Row icon="bag-handle-outline">取餐時段:{data.pickup}</Row> : null}
+          <View style={styles.infoRow}>
+            <Icon name="star-outline" size={22} color={colors.primary} style={styles.rowIcon} />
+            <RatingBadge rating={data.rating} count={data.score} appearance="plain" />
+          </View>
+          {data.tel ? <Row icon="call-outline">{data.tel}</Row> : null}
+          <Divider spacingV={spacing.md} />
+
+          <AppText variant="caption" color="muted">
+            本店開立紙本發票,肉品原產地資訊標示於餐點描述中。感謝您以行動支持惜食,一起減少食物浪費。
+          </AppText>
+        </Pressable>
+      </Pressable>
     </Modal>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-    centeredView: {
-        flex: 1,
-        justifyContent: 'flex-end',
-        alignItems: "center",
-        marginTop: 22,
-        backgroundColor: 'rgba(0, 0, 0, 0.25)',
-    },
-    modalView: {
-        margin: 20,
-        backgroundColor: "white",
-        width: '100%',
-        height: '60%',
-        borderRadius: 20,
-        padding: 20,
-        shadowColor: "#000",
-        shadowOffset: {
-          width: 0,
-          height: 2
-        },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5
-    },
-    modalTitle: {
-        fontSize: 30,
-        fontWeight: 'bold',
-    },
-    modalType: {
-        fontSize: 20,
-        marginTop:5,
-        marginBottom: 30
-    },
-    modalText: {
-        fontSize: 25,
-    }
+  backdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: colors.overlay,
+  },
+  sheet: {
+    backgroundColor: colors.card,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    padding: spacing.xl,
+    paddingBottom: spacing['2xl'],
+    ...shadow.lift,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 44,
+    height: 5,
+    borderRadius: radius.full,
+    backgroundColor: colors.borderStrong,
+    marginBottom: spacing.md,
+  },
+  closeBtn: {
+    position: 'absolute',
+    top: spacing.lg,
+    right: spacing.lg,
+    zIndex: 1,
+  },
+  type: {
+    marginTop: spacing.xs,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    columnGap: spacing.md,
+  },
+  rowIcon: {
+    width: 24,
+    textAlign: 'center',
+  },
+  rowText: {
+    flex: 1,
+  },
 });
-export default InfoModal
+
+export default InfoModal;
