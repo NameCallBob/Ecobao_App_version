@@ -1,78 +1,94 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity } from 'react-native';
+import { View, Image, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-
+import { AppText, Badge, RatingBadge } from '../ui';
+import { ROUTES } from '../../navigation/routes';
+import { colors, radius, spacing, shadow } from '../../theme';
 
 /**
- * 查看店家列表
- * @param {*} param0 
- * @returns 
+ * StoreList — 查看店家清單(垂直)
+ * 注意:改為在 ScrollView 內以 map 呈現,避免巢狀 VirtualizedList 警告
+ * (HomePage 外層已是 ScrollView)。
  */
-const StoreList = ({ data, handleEndReached }) => {
+const StoreList = ({ data }) => {
   const navigation = useNavigation();
+  const handlePress = (id) => navigation.navigate(ROUTES.STORE, { id });
 
-  const handlePress = (storeId) =>{
-    navigation.navigate('店家', {storeId})
-  }
-    const renderItem = ({ item }) =>(
-      <TouchableOpacity key={item.id} onPress={()=>handlePress(item.id)}>
-        <View key={item.id} style={styles.storeCard}>
-          <Image source={item.image} style={styles.storeImage} />
-          <View style={styles.infoContainer}>
-            <Text style={styles.storeName}>{item.name}</Text>
-            <View style={styles.ratingContainer}>
-              <Text style={styles.rating}>★ {item.rating}</Text>
-            </View>
-          </View>
-        </View>
-      </TouchableOpacity>       
-    )
+  if (!data) return null;
+
   return (
     <View style={styles.storeContainer}>
-      <FlatList
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.1}
-      />
+      {data.map((item) => (
+        <Pressable
+          key={item.id}
+          onPress={() => handlePress(item.id)}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.name},評分 ${item.rating}`}
+          style={({ pressed }) => [styles.storeCard, pressed && styles.pressed]}
+        >
+          <Image
+            source={item.image}
+            style={styles.storeImage}
+            accessible
+            accessibilityLabel={`${item.name} 店家照片`}
+          />
+          {item.badge ? <Badge tone="accent" label={item.badge} style={styles.badge} /> : null}
+          <View style={styles.info}>
+            <View style={styles.infoText}>
+              <AppText variant="subtitle" numberOfLines={1}>
+                {item.name}
+              </AppText>
+              {item.type ? (
+                <AppText variant="caption" color="muted" numberOfLines={1} style={styles.type}>
+                  {item.type}
+                </AppText>
+              ) : null}
+            </View>
+            <RatingBadge rating={item.rating} count={item.ratingCount} />
+          </View>
+        </Pressable>
+      ))}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   storeContainer: {
-    margin: 10,
+    rowGap: spacing.lg,
   },
   storeCard: {
-    width: '100%',
-    marginBottom: 40,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    ...shadow.card,
+  },
+  pressed: {
+    opacity: 0.92,
   },
   storeImage: {
     width: '100%',
-    height: 250,
+    height: 180,
     resizeMode: 'cover',
-    borderRadius: 8,
   },
-  infoContainer: {
+  badge: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+  },
+  info: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
+    padding: spacing.md,
+    columnGap: spacing.md,
   },
-  storeName: {
-    fontSize: 18,
-    fontWeight: 'bold',
+  infoText: {
+    flex: 1,
   },
-  ratingContainer: {
-    backgroundColor: '#dfdfdf',
-    borderRadius: 100,
-    padding: 5
-  },
-  rating: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'black',
+  type: {
+    marginTop: 2,
   },
 });
 
