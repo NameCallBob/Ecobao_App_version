@@ -1,113 +1,122 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TextInput, ScrollView, SafeAreaView, FlatList, RefreshControl } from 'react-native';
-import Search from '../components/home/Search';
+import { View, Image, Pressable, FlatList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import Search from '../components/home/Search';
 import LoadingScreen from '../components/LoadingScreen';
+import { ScreenContainer, SectionHeading, AppText, Badge, RatingBadge } from '../components/ui';
+import { stores } from '../data/seed';
+import { ROUTES } from '../navigation/routes';
+import { colors, radius, spacing, shadow } from '../theme';
 
 /**
- * 家
+ * BrowsePage — 瀏覽:惜食店家 2 欄格
  */
 const BrowsePage = () => {
   const navigation = useNavigation();
-  // test data
-  const testdata = [
-    { id: 1, name: '商店1', image: require('../images/store.jpg'), rating:3.2 },
-    { id: 2, name: '商店2', image: require('../images/store.jpg'), rating:4.9 },
-    { id: 3, name: '商店3', image: require('../images/store.jpg'), rating:5.0 },
-    { id: 4, name: '商店4', image: require('../images/store.jpg'), rating:4.5 },
-    { id: 5, name: '商店5', image: require('../images/store.jpg'), rating:4.4 },
-    { id: 6, name: '商店6', image: require('../images/store.jpg'), rating:3.2 },
-    { id: 7, name: '商店7', image: require('../images/store.jpg'), rating:4.9 },
-    { id: 8, name: '商店8', image: require('../images/store.jpg'), rating:5.0 },
-    { id: 9, name: '商店9', image: require('../images/store.jpg'), rating:4.5 },
-    { id: 10, name: '商店10', image: require('../images/store.jpg'), rating:4.4 },
-  ];
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const handlePress = (id) =>{
-    navigation.navigate('店家', {id})
-  }
+  const handlePress = (id) => navigation.navigate(ROUTES.STORE, { id });
 
   const renderCategory = ({ item }) => (
-    <TouchableOpacity key={item.id} onPress={()=>handlePress(item.id)}>
-      <View style={styles.categoryItem}>
-        <Image source={item.image} style={styles.categoryImage} resizeMode='center' />
-        <Text style={styles.categoryText}>{item.name}</Text>
+    <Pressable
+      onPress={() => handlePress(item.id)}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.name},評分 ${item.rating}`}
+      style={({ pressed }) => [styles.categoryItem, pressed && styles.pressed]}
+    >
+      <Image
+        source={item.image}
+        style={styles.categoryImage}
+        resizeMode="cover"
+        accessible
+        accessibilityLabel={`${item.name} 店家照片`}
+      />
+      <Badge tone="accent" label={item.badge} style={styles.badge} />
+      <View style={styles.categoryBody}>
+        <AppText variant="bodyStrong" numberOfLines={1}>
+          {item.name}
+        </AppText>
+        <AppText variant="caption" color="muted" numberOfLines={1} style={styles.type}>
+          {item.type}
+        </AppText>
+        <RatingBadge rating={item.rating} appearance="plain" size="sm" style={styles.rating} />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 
-
-    // 模擬API請求延遲（我這次有記得寫loading哈哈）
-    useEffect(() => {
-      setTimeout(() => {
-          setData(testdata);
-          setLoading(false);
-      }, 2000); // 模擬2秒延遲
-    }, []);
+  // 模擬 API 延遲(純前端 demo)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setData(stores);
+      setLoading(false);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <View style={styles.container}>
-      {loading ? 
-      <LoadingScreen/>
-      :
-      (
-      <View>
-        {/* 搜尋欄 */}
-        <Search />
-        <Text style={styles.heading}>熱門類別</Text>
-        <FlatList
-          data={data}
-          renderItem={renderCategory}
-          keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
-          columnWrapperStyle={styles.columnWrapper}
-        />
-      </View>
+    <ScreenContainer edges={['top']} padding="lg">
+      {loading ? (
+        <LoadingScreen />
+      ) : (
+        <>
+          <Search title="探索惜食" />
+          <SectionHeading title="熱門惜食店家" icon="flame-outline" />
+          <FlatList
+            data={data}
+            renderItem={renderCategory}
+            keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            columnWrapperStyle={styles.columnWrapper}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.list}
+          />
+        </>
       )}
-    </View>
+    </ScreenContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding:10,
-    paddingTop: '15%',
-    backgroundColor: '#fff',
-  },
-  heading: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginVertical: 16,
+  list: {
+    paddingBottom: spacing['2xl'],
   },
   columnWrapper: {
     justifyContent: 'space-between',
+    columnGap: spacing.md,
   },
   categoryItem: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 15,
-    borderStyle: 'sold',
-    borderWidth: 0.3,
-    borderRadius: 10,
-    borderColor: 'gray',
-    
+    marginBottom: spacing.lg,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    ...shadow.soft,
+  },
+  pressed: {
+    opacity: 0.9,
   },
   categoryImage: {
-    width: 200,
-    height: 100,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10
+    width: '100%',
+    height: 110,
   },
-  categoryText:{
-    fontSize: 20,
-    fontWeight: 'bold'
-  }
-
+  badge: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+  },
+  categoryBody: {
+    padding: spacing.md,
+    rowGap: 2,
+  },
+  type: {
+    marginTop: 2,
+  },
+  rating: {
+    marginTop: spacing.xs,
+  },
 });
 
 export default BrowsePage;

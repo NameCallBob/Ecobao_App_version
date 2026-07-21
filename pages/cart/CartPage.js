@@ -1,213 +1,142 @@
-import React, { useEffect, useState } from 'react'
-import { View, Text, StyleSheet, Image, FlatList, Button, TouchableOpacity, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, FlatList, Pressable, Alert, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Swipeable } from 'react-native-gesture-handler';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { ScreenContainer, SectionHeading, EmptyState, CartRow, AppButton, AppText } from '../../components/ui';
+import { cartItems as seedCart } from '../../data/seed';
+import { ROUTES } from '../../navigation/routes';
+import { colors, radius, spacing, shadow } from '../../theme';
 
-function NonGoodsPage({navigation}) {
-    return (
-        <View style={styles.noncontainer}>
-            <Image source={require('../../images/noncart.jpg')} style={styles.nonImage} resizeMode='cotain'/>
-            <Text style={styles.nonHeading}>新增商品以啟用購物車</Text>
-            <Text style={styles.nonText}>新增餐廳或商店中的商品後，您的購物車即會在這裡顯示。</Text>
-            <Button
-              title="開始選購"
-              onPress={()=> navigation.navigate('瀏覽')}
-            />
-        </View>
-    )
-}
-
-
+/**
+ * CartPage — 購物車:左滑刪除 + 固定結帳鈕
+ */
 function CartPage() {
-    const navigation = useNavigation();
-    const [data, setData] = useState(null)
-    const renderCartItem = ({ item }) =>{
-        const rightSwipeActions = () => (
-            <TouchableOpacity
-              style={styles.deleteContainer}
-              onPress={() => deleteItem(item.id)}
-            >
-              <Text style={styles.deleteText}>刪除</Text>
-            </TouchableOpacity>
-        )
-        return(
-            <Swipeable renderRightActions={rightSwipeActions}>
-                <View style={styles.cartContainer}>
-                    <Image source={item.image} style={styles.cartImage} resizeMode='cover'/>
-                    <View style={styles.cartTextView}>
-                        <Text style={styles.cartStore}>{item.store}</Text>
-                        <Text style={styles.cartContent}>{item.name}・${item.price}</Text>
-                        <Text style={styles.cartQuantity}>數量：{item.quantity}</Text>
-                    </View>
-                </View>
-            </Swipeable>
-        )
-    }
-    const checkhandler = () =>{
-        if (data && data.length > 0) {
-            // 歐對了這有可能要加一下按下送出訂單後，會傳送通知
-            Alert.alert(
-                '確認結帳',
-                '確定要送出訂單嗎？',
-                [
-                    {
-                        text: '取消',
-                        style: 'cancel',
-                    },
-                    {
-                        text: '確定',
-                        onPress: () => {
-                            // 這裡放送出訂單的相關程式碼
-                            console.log('訂單已送出');
-    
-                            // 清空購物車
-                            setData([]);
-                        },
-                    },
-                ],
-                { cancelable: false }
-            )
-        } 
-        else {
-            console.log('購物車是空的');
-        }
-    }
+  const navigation = useNavigation();
+  const [data, setData] = useState(null);
 
-    const deleteItem = (id) => {
-        // 左滑刪除選項
-        const newData = data.filter((item) => item.id !== id)
-        setData(newData)
-    }
-    const testdata = [
-        {id: 1, name:'波霸奶茶', price: 70, quantity: 3,store: '彬彬牛乳店', image: require('../../images/mc.png') },
-        {id: 2, name:'牛乳', price: 20, quantity: 3,store: '彬彬牛乳店', image: require('../../images/mc.png') },
-        {id: 3, name:'4塊炸雞', price: 420, quantity: 2,store: '彬彬炸雞店', image: require('../../images/mc.png') },
-    ]
-    useEffect(()=>{
-        setData(testdata)
-    },[])
+  useEffect(() => {
+    setData(seedCart);
+  }, []);
+
+  const deleteItem = (id) => {
+    setData((prev) => (prev || []).filter((item) => item.id !== id));
+  };
+
+  const total = (data || []).reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  const checkout = () => {
+    if (!data || data.length === 0) return;
+    Alert.alert('確認結帳', '確定要送出這筆惜食訂單嗎?', [
+      { text: '取消', style: 'cancel' },
+      {
+        text: '確定',
+        onPress: () => setData([]),
+      },
+    ]);
+  };
+
+  const renderItem = ({ item }) => {
+    const rightActions = () => (
+      <Pressable
+        style={styles.deleteContainer}
+        onPress={() => deleteItem(item.id)}
+        accessibilityRole="button"
+        accessibilityLabel={`刪除 ${item.name}`}
+      >
+        <Icon name="trash-outline" size={22} color={colors.textInverse} />
+        <AppText variant="caption" color="inverse" weight="600" style={styles.deleteText}>
+          刪除
+        </AppText>
+      </Pressable>
+    );
+    return (
+      <Swipeable renderRightActions={rightActions}>
+        <CartRow item={item} />
+      </Swipeable>
+    );
+  };
+
+  const hasItems = data && data.length > 0;
+
   return (
-    <View style={styles.container}>
-        <Text style={styles.heading}>購物車</Text>
-        {data && data.length > 0 ?
-            <FlatList
+    <ScreenContainer edges={['top']} padding="lg">
+      <SectionHeading title="購物車" icon="cart-outline" variant="h1" />
+      {hasItems ? (
+        <>
+          <FlatList
             data={data}
-            keyExtractor={(item)=>item.id.toString()}
-            renderItem={renderCartItem}
-            contentContainerStyle={{ paddingHorizontal: 16 }}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.list}
+          />
+          <View style={styles.checkoutBar}>
+            <View style={styles.totalRow}>
+              <AppText variant="label" color="muted">
+                合計
+              </AppText>
+              <AppText variant="h3" color="accent">
+                NT${total}
+              </AppText>
+            </View>
+            <AppButton
+              variant="secondary"
+              size="lg"
+              title="結帳"
+              icon="bag-check-outline"
+              onPress={checkout}
+              style={styles.checkoutBtn}
             />
-        :
-        <NonGoodsPage navigation={navigation} />
-        }
-        {data && data.length > 0 && (
-        <View style={styles.fixedButtonContainer}>
-            <TouchableOpacity style={styles.button} onPress={checkhandler}>
-            <Text style={styles.buttonText}>結帳</Text>
-            </TouchableOpacity>
-        </View>
-        )}
-    </View>
-  )
+          </View>
+        </>
+      ) : (
+        <EmptyState
+          image={require('../../images/noncart.jpg')}
+          imageAccessibilityLabel="購物車是空的"
+          title="購物車是空的"
+          message="加入店家的惜食商品後,您的購物車就會顯示在這裡。"
+          actionLabel="開始選購"
+          onAction={() => navigation.navigate(ROUTES.BROWSE)}
+        />
+      )}
+    </ScreenContainer>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 5,
-        paddingTop: '15%',
-        backgroundColor: '#fff',
-    },
-    heading: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        marginVertical: 16,
-        marginLeft: 10,
-    },
-    noncontainer: {
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    nonImage: {
-        width: 250,
-        height: 250,
-    },
-    nonHeading: {
-        fontSize: 25,
-        fontWeight: 'bold',
-        marginVertical: 16,
-    },
-    nonText: {
-        fontSize: 18,
-        marginVertical: 16,
-        marginLeft: 30,
-        marginRight: 30,
-        color: '#606060',
-        textAlign: 'center',
-    },
-    cartContainer:{
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'white',
-        borderWidth: 2,
-        borderRadius: 10,
-        borderColor: '#e2e2e2',
-        margin: 5,
-        padding: 10,
-    },
-    cartImage:{
-        width: 90,
-        height: 90,
-        borderRadius: 100
-    },
-    cartTextView:{
-        flexDirection: 'column'
-    },
-    cartStore:{
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginHorizontal: 10,
-    },
-    cartName:{
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginHorizontal: 10,
-    },
-    cartContent:{
-        fontSize: 18,
-        marginHorizontal: 10,
-        marginTop: 5,
-        fontWeight: 'bold'
-    },
-    cartQuantity:{
-        fontSize: 18,
-        marginHorizontal: 10,
-    },
-    button: {
-        backgroundColor: 'black',
-        borderRadius: 10,
-        paddingVertical: 15,
-        paddingHorizontal: 40,
-        alignItems: 'center',
-        marginBottom: 10,
-        
-    },
-    buttonText: {
-        color: 'white',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
-    deleteContainer: {
-        backgroundColor: 'red',
-        borderRadius: '10',
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: 100,
-        margin: 5,
-        padding: 10,
-    },
-      deleteText: {
-        color: 'white',
-        fontWeight: 'bold',
-    },
-  });
-export default CartPage
+  list: {
+    paddingBottom: spacing.md,
+  },
+  checkoutBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing.lg,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    ...shadow.card,
+  },
+  totalRow: {
+    rowGap: 2,
+  },
+  checkoutBtn: {
+    flex: 1,
+  },
+  deleteContainer: {
+    backgroundColor: colors.danger,
+    borderRadius: radius.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 84,
+    marginVertical: spacing.sm,
+    marginLeft: spacing.sm,
+  },
+  deleteText: {
+    marginTop: 2,
+  },
+});
+
+export default CartPage;

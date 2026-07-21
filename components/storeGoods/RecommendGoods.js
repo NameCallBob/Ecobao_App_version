@@ -1,77 +1,87 @@
-import React, { useState } from 'react'
-import { View, Text, StyleSheet, Image, TouchableOpacity, FlatList } from 'react-native';
+import React, { useState } from 'react';
+import { View, Image, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { AppText, PriceTag, SectionHeading } from '../ui';
 import GoodInfo from './GoodInfo';
+import { colors, radius, spacing, shadow } from '../../theme';
 
+/**
+ * RecommendGoods — 精選剩食商品(橫向捲動)
+ * @param {Array} products  由 StorePage 傳入(來自 seed)
+ */
+function RecommendGoods({ products = [] }) {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectGood, setSelectGood] = useState(null);
 
+  const openGood = (item) => {
+    setSelectGood(item);
+    setModalVisible(true);
+  };
 
-function RecommendGoods() {
-    const products = [
-        { id: 1, name: '商品1', price: 100, image: require('../../images/test.png') },
-        { id: 2, name: '商品2', price: 150, image: require('../../images/test.png') },
-        { id: 3, name: '商品3', price: 200, image: require('../../images/test.png') },
-        { id: 4, name: '商品4', price: 150, image: require('../../images/test.png') },
-        { id: 5, name: '商品5', price: 300, image: require('../../images/test.png') },
-    ];
-
-    const [modalVisible, setModalVisible] = useState(false)
-    const [selectGood, setSelectGood] = useState(null)
-
-    const renderRecommendItem = ({ item }) => (
-      <View>
-        <TouchableOpacity 
-          key={item.id} 
-          style={styles.productCard} 
-          onPress={()=>{
-            setModalVisible(true)
-            setSelectGood(item)
-          }}
-        >
-          <Image source={item.image} style={styles.productImage} />
-          <Text style={styles.productName}>{item.name}</Text>
-          <Text style={styles.productPrice}>NT${item.price}</Text>
-        </TouchableOpacity>
-      </View>
-    )
-    console.log(selectGood)
   return (
     <View>
-        <Text style={styles.heading}>精選商品</Text>
-        <FlatList
-          data={products}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderRecommendItem}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16 }}
-        />
-        <GoodInfo modalVisible={modalVisible} setModalVisible={setModalVisible} data={selectGood}/>
+      <SectionHeading title="精選惜食" icon="sparkles-outline" />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.list}
+      >
+        {products.map((item) => (
+          <Pressable
+            key={item.id}
+            onPress={() => openGood(item)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name},優惠價 ${item.price} 元`}
+            style={({ pressed }) => [styles.productCard, pressed && styles.pressed]}
+          >
+            <Image
+              source={item.image}
+              style={styles.productImage}
+              accessible
+              accessibilityLabel={`${item.name} 商品照片`}
+            />
+            <View style={styles.body}>
+              <AppText variant="bodyStrong" numberOfLines={1}>
+                {item.name}
+              </AppText>
+              <PriceTag price={item.price} originalPrice={item.originalPrice} size="sm" style={styles.price} />
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <GoodInfo modalVisible={modalVisible} setModalVisible={setModalVisible} data={selectGood} />
     </View>
-  )
+  );
 }
 
-
 const styles = StyleSheet.create({
-    heading: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginVertical: 16,
-    },
-    productCard: {
-      marginRight: 16,
-    },
-    productImage: {
-      width: 150,
-      height: 150,
-      borderRadius: 8,
-    },
-    productName: {
-      fontSize: 16,
-      marginTop: 8,
-    },
-    productPrice: {
-      fontSize: 14,
-      color: 'green',
-      marginTop: 4,
-    },
-  });
-export default RecommendGoods
+  list: {
+    columnGap: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  productCard: {
+    width: 160,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    ...shadow.soft,
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+  productImage: {
+    width: '100%',
+    height: 120,
+    resizeMode: 'cover',
+  },
+  body: {
+    padding: spacing.md,
+    rowGap: spacing.xs,
+  },
+  price: {
+    marginTop: 2,
+  },
+});
+
+export default RecommendGoods;

@@ -1,109 +1,147 @@
-import React, { useEffect, useState } from 'react'
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Image, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Ionicons';
 import RecommendGoods from '../components/storeGoods/RecommendGoods';
 import InfoModal from '../components/storeGoods/InfoModal';
 import Menu from '../components/storeGoods/Menu';
 import LoadingScreen from '../components/LoadingScreen';
+import { AppText, Badge, RatingBadge, Divider } from '../components/ui';
+import { getStoreById } from '../data/seed';
+import { colors, radius, spacing } from '../theme';
 
 /**
- *餐廳頁面
+ * StorePage — 店家詳情:大圖 + 店名 + 評分,點擊開店家資訊
  */
 function StorePage() {
-    const [modalVisible, setModalVisible] = useState(false)
-    const [data, setData] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const testdata = {
-        id: 1,
-        name: "麥當勞 McDonald's",
-        type: '美式料理',
-        rating: 4.9,
-        score: 200,
-        tel: '0411112222',
-        address: '高雄市楠梓區建楠路160號',
-        closingTime: '11:59 PM',
-        image: require('../images/mc.png'),
-    }
-    // 模擬API請求延遲（我這次有記得寫loading哈哈）
-    useEffect(() => {
-        setTimeout(() => {
-            setData(testdata);
-            setLoading(false);
-        }, 2000); // 模擬2秒延遲
-    }, []);
+  const route = useRoute();
+  const storeId = route.params?.id;
+  const [modalVisible, setModalVisible] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // 模擬 API 延遲(純前端 demo,依 route id 取 seed)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setData(getStoreById(storeId));
+      setLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [storeId]);
+
+  if (loading || !data) {
+    return (
+      <View style={styles.loadingWrap}>
+        <LoadingScreen message="正在載入店家資訊…" />
+      </View>
+    );
+  }
 
   return (
-    <ScrollView>
-        {loading ?
-        <LoadingScreen/>
-        :
-        (
-        <View>
-        <View style={styles.storeImageContainer}>
-            <Image source={data.image} style={styles.storeImage}/>
-        </View>
-        <View style={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.imageWrap}>
+        <Image
+          source={data.image}
+          style={styles.storeImage}
+          accessible
+          accessibilityLabel={`${data.name} 店家照片`}
+        />
+        <Badge tone="accent" appearance="solid" label={data.badge} style={styles.heroBadge} />
+      </View>
 
-            <TouchableOpacity style={styles.container} onPress={() => setModalVisible(true)}>
-                <View style={styles.storeInfo}>
-                        <Text style={styles.storeName}>{data.name}</Text>
-                        <Text style={styles.storeBasic}>
-                            ★{data.rating}
-                            <Text> ({data.score}+評分)·{data.type}</Text>
-                        </Text>
-                </View>
-            </TouchableOpacity>
-            <InfoModal modalVisible={modalVisible} setModalVisible={setModalVisible} data={data}/>
-            <RecommendGoods/>
-            <Menu/>
-        </View>
-        </View>
-        )}
+      <View style={styles.body}>
+        <Pressable
+          onPress={() => setModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="查看店家資訊"
+          style={({ pressed }) => [styles.storeInfo, pressed && styles.pressed]}
+        >
+          <View style={styles.titleRow}>
+            <AppText variant="h1" style={styles.storeName}>
+              {data.name}
+            </AppText>
+            <Icon name="information-circle-outline" size={24} color={colors.textMuted} />
+          </View>
+          <View style={styles.metaRow}>
+            <RatingBadge rating={data.rating} count={data.score} />
+            <AppText variant="label" color="muted">
+              · {data.type}
+            </AppText>
+          </View>
+          <View style={styles.pickupRow}>
+            <Icon name="time-outline" size={16} color={colors.primary} />
+            <AppText variant="label" color="primary">
+              取餐時段 {data.pickup}
+            </AppText>
+          </View>
+        </Pressable>
+
+        <Divider spacingV={spacing.lg} />
+
+        <RecommendGoods products={data.goods} />
+        <Menu products={data.goods} />
+      </View>
+
+      <InfoModal modalVisible={modalVisible} setModalVisible={setModalVisible} data={data} />
     </ScrollView>
-  )
+  );
 }
 
-
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 16,
-        backgroundColor: '#fff',
-    },
-    productCard: {
-        marginRight: 16,
-    },
-    productImage: {
-        width: 150,
-        height: 150,
-        borderRadius: 8,
-    },
-    productName: {
-        fontSize: 16,
-        marginTop: 8,
-    },
-    productPrice: {
-        fontSize: 14,
-        color: 'green',
-        marginTop: 4,
-    },
-    storeImageContainer: {
-        alignItems: 'center',
-        marginBottom: 5,
-    },
-    storeImage: {
-        width: '100%',
-        height: 210,
-        resizeMode: 'cover',
-    },
-    storeName: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        textAlign: 'center'
-    },
-    storeBasic: {
-        fontSize: 16,
-        textAlign: 'center',
-        marginTop: 10
-    },
-  });
-export default StorePage
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  loadingWrap: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingBottom: spacing['2xl'],
+  },
+  imageWrap: {
+    position: 'relative',
+  },
+  storeImage: {
+    width: '100%',
+    height: 220,
+    resizeMode: 'cover',
+  },
+  heroBadge: {
+    position: 'absolute',
+    top: spacing.lg,
+    left: spacing.lg,
+  },
+  body: {
+    padding: spacing.lg,
+  },
+  storeInfo: {
+    borderRadius: radius.lg,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing.sm,
+  },
+  storeName: {
+    flexShrink: 1,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  pickupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+});
+
+export default StorePage;

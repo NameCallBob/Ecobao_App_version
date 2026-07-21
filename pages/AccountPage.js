@@ -1,100 +1,122 @@
-import React, { useEffect, useState } from 'react'
-import { StyleSheet, Text, View, Image, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native';
-import AccountItem from '../components/account/AccountItem';
+import React from 'react';
+import { View, Image, ScrollView, StyleSheet, Linking } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
-
+import AccountItem from '../components/account/AccountItem';
+import { ScreenContainer, AppText, Card, Divider } from '../components/ui';
+import { account } from '../data/seed';
+import { ROUTES } from '../navigation/routes';
+import { colors, radius, spacing } from '../theme';
 
 /**
- * 帳戶設定（個人資訊）
+ * AccountPage — 個人頁:個人資訊 + 惜食統計 + 功能列
  */
 function AccountPage() {
-    const navigation = useNavigation();
-    const [account, setAccount] = useState(null)
-    const accountdata = { 
-      id: 'ECO-DEMO-0001', 
-      name: '趙伯恩', 
-      image: require('../images/test.png') 
-    }
-    useEffect(()=>{
-      setAccount(accountdata)
-    },[])
-  return (
-    <View style={styles.container}>
-        {account && (
-          <TouchableOpacity key={account.id} onPress={()=>{Alert.alert(account.name)}}>
-            <View key={account.id} style={styles.accountView}>
-                <Text style={styles.accountText}>{account.name}</Text>
-                <Image source={account.image} style={styles.accountImage} />
-            </View>
-          </TouchableOpacity>
-        )}
+  const navigation = useNavigation();
 
-        <View
-        style={{
-            borderBottomColor: 'gray',
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            marginTop: 25,
-            marginBottom: 25,
-        }}
-        />
-        <ScrollView>
-        <AccountItem
-          iconName="clipboard-list"
-          text="我的訂單"
-          onPress={() => navigation.navigate('我的訂單')}
-        />
-        <AccountItem
-          iconName="user-plus"
-          text="邀請親友"
-          onPress={() => Alert.alert(
-            '此功能尚未開放',
-            '不用期待，沒時間做了ＱＱ'
-          )}
-        />
-        <AccountItem
-          iconName="tag"
-          text="各式優惠"
-          onPress={() => Alert.alert(
-            '你沒優惠',
-            '你真的沒優惠'
-          )}
-        />
-        <AccountItem
-          iconName="question"
-          text="幫助"
-          onPress={() => Linking.openURL('https://greeneattasty.my.canva.site/ecobaogreenisgreat')}
-        />
+  const menu = [
+    { key: 'orders', icon: 'receipt-outline', text: '我的訂單', onPress: () => navigation.navigate(ROUTES.ORDERS) },
+    { key: 'invite', icon: 'person-add-outline', text: '邀請親友', onPress: () => {} },
+    { key: 'coupon', icon: 'pricetag-outline', text: '各式優惠', onPress: () => {} },
+    {
+      key: 'help',
+      icon: 'help-circle-outline',
+      text: '幫助',
+      onPress: () => Linking.openURL('https://greeneattasty.my.canva.site/ecobaogreenisgreat'),
+    },
+  ];
+
+  return (
+    <ScreenContainer edges={['top']} padding="lg">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={styles.profile}>
+          <Image
+            source={account.image}
+            style={styles.avatar}
+            accessible
+            accessibilityLabel={`${account.name} 的頭像`}
+          />
+          <View style={styles.profileText}>
+            <AppText variant="h2">{account.name}</AppText>
+            <AppText variant="label" color="muted">
+              {account.email}
+            </AppText>
+          </View>
+        </View>
+
+        <Card padding="lg" elevation="soft" style={styles.statsCard}>
+          <View style={styles.stat}>
+            <Icon name="fast-food-outline" size={22} color={colors.primary} />
+            <AppText variant="h2" color="primary" style={styles.statValue}>
+              {account.savedMeals}
+            </AppText>
+            <AppText variant="caption" color="muted">
+              拯救餐數
+            </AppText>
+          </View>
+          <Divider orientation="vertical" inset={spacing.sm} />
+          <View style={styles.stat}>
+            <Icon name="leaf-outline" size={22} color={colors.primary} />
+            <AppText variant="h2" color="primary" style={styles.statValue}>
+              {account.co2Saved}
+            </AppText>
+            <AppText variant="caption" color="muted">
+              累積減碳
+            </AppText>
+          </View>
+        </Card>
+
+        <Card padding="none" elevation="soft" style={styles.menuCard}>
+          {menu.map((item, index) => (
+            <View key={item.key}>
+              <AccountItem iconName={item.icon} text={item.text} onPress={item.onPress} />
+              {index < menu.length - 1 ? <Divider inset={spacing.md} spacingV={0} /> : null}
+            </View>
+          ))}
+        </Card>
       </ScrollView>
-    </View>
-  )
+    </ScreenContainer>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      padding:5,
-      paddingTop: '15%',
-      backgroundColor: '#fff',
-    },
-    accountView: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        marginTop: 5,
-        marginBottom: 5,
-      },
-    accountText: {
-      fontSize: 40,
-      textAlign: 'left',
-      fontWeight: 'bold',
-    },
-    accountImage: {
-      width: 100,
-      height: 100,
-      resizeMode: 'cover',
-      borderRadius: 100,
-    },
+  content: {
+    paddingBottom: spacing['2xl'],
+    rowGap: spacing.lg,
+  },
+  profile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: spacing.lg,
+    marginTop: spacing.md,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.full,
+    resizeMode: 'cover',
+  },
+  profileText: {
+    rowGap: spacing.xs,
+  },
+  statsCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    borderRadius: radius.lg,
+  },
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+    rowGap: spacing.xs,
+  },
+  statValue: {
+    marginTop: spacing.xs,
+  },
+  menuCard: {
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+  },
 });
 
-export default AccountPage
+export default AccountPage;

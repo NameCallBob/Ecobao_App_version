@@ -1,76 +1,88 @@
-import React, { useState } from 'react'
-import { View, Text, StyleSheet, Image, TextInput, ScrollView, FlatList, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Image, Pressable, StyleSheet } from 'react-native';
+import { AppText, PriceTag, SectionHeading, Divider } from '../ui';
 import GoodInfo from './GoodInfo';
+import { colors, radius, spacing } from '../../theme';
 
-function Menu() {
-    const products = [
-        { id: 1, name: '商品1', price: 100, image: require('../../images/test.png') },
-        { id: 2, name: '商品2', price: 150, image: require('../../images/test.png') },
-        { id: 3, name: '商品3', price: 200, image: require('../../images/test.png') },
-        { id: 4, name: '商品4', price: 250, image: require('../../images/test.png') },
-        { id: 5, name: '商品5', price: 300, image: require('../../images/test.png') },
-    ];
-    
-    const [modalVisible, setModalVisible] = useState(false)
-    const [selectGood, setSelectGood] = useState(null)
-    const renderMenuItem = ({ item }) => (
-        <TouchableOpacity 
-        style={styles.mealItem}
-        onPress={()=>{
-          setModalVisible(true)
-          setSelectGood(item)
-        }}
-        >
-            <View>
-                <Text style={styles.itemText}>{item.name}</Text>
-                <Text style={styles.itemPrice}>NT${item.price}</Text>
-            </View>
-            <Image source={item.image} style={styles.itemImage} />
-        </TouchableOpacity>
-    )
+/**
+ * Menu — 本店剩食餐點清單
+ * @param {Array} products  由 StorePage 傳入(來自 seed)
+ */
+function Menu({ products = [] }) {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectGood, setSelectGood] = useState(null);
+
+  const openGood = (item) => {
+    setSelectGood(item);
+    setModalVisible(true);
+  };
+
   return (
     <View>
-        <Text style={styles.heading}>本店餐點</Text>
-        <FlatList
-        data={products}
-        renderItem={renderMenuItem}
-        keyExtractor={(item) => item.id.toString()}
-        onEndReachedThreshold={0.1}
-        />
-        <GoodInfo modalVisible={modalVisible} setModalVisible={setModalVisible} data={selectGood}/>
-        
+      <SectionHeading title="本店惜食餐點" icon="restaurant-outline" />
+      <View>
+        {products.map((item, index) => (
+          <View key={item.id}>
+            <Pressable
+              onPress={() => openGood(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.name},優惠價 ${item.price} 元`}
+              style={({ pressed }) => [styles.mealItem, pressed && styles.pressed]}
+            >
+              <View style={styles.mealText}>
+                <AppText variant="subtitle" numberOfLines={1}>
+                  {item.name}
+                </AppText>
+                {item.desc ? (
+                  <AppText variant="caption" color="muted" numberOfLines={1} style={styles.desc}>
+                    {item.desc}
+                  </AppText>
+                ) : null}
+                <PriceTag price={item.price} originalPrice={item.originalPrice} size="sm" style={styles.price} />
+              </View>
+              <Image
+                source={item.image}
+                style={styles.itemImage}
+                accessible
+                accessibilityLabel={`${item.name} 商品照片`}
+              />
+            </Pressable>
+            {index < products.length - 1 ? <Divider spacingV={spacing.xs} /> : null}
+          </View>
+        ))}
+      </View>
+      <GoodInfo modalVisible={modalVisible} setModalVisible={setModalVisible} data={selectGood} />
     </View>
-  )
+  );
 }
+
 const styles = StyleSheet.create({
-    heading: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginVertical: 16,
-    },
-    mealItem: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        marginTop: 5,
-        marginBottom: 5,
-        borderBottomWidth: 1,
-        borderBottomColor: '#ccc',
-      },
-      itemText: {
-        fontSize: 18,
-        textAlign: 'left',
-      },
-      itemPrice: {
-        color: 'green'
-      },
-      itemImage: {
-        width: 100,
-        height: 100,
-        marginBottom: 10,
-        resizeMode: 'cover',
-        borderRadius: 5,
-      },
-})
-export default Menu
+  mealItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    columnGap: spacing.md,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  mealText: {
+    flex: 1,
+    rowGap: 2,
+  },
+  desc: {
+    marginTop: 2,
+  },
+  price: {
+    marginTop: spacing.xs,
+  },
+  itemImage: {
+    width: 90,
+    height: 90,
+    borderRadius: radius.md,
+    resizeMode: 'cover',
+  },
+});
+
+export default Menu;

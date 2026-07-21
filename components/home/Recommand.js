@@ -1,64 +1,94 @@
+import React from 'react';
+import { View, Image, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import React from 'react'
-import { View, Text, StyleSheet, Image, TextInput, ScrollView } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { AppText, Badge, RatingBadge, SectionHeading } from '../ui';
+import { featuredStores } from '../../data/seed';
+import { ROUTES } from '../../navigation/routes';
+import { colors, radius, spacing, shadow } from '../../theme';
 
 /**
- * 推薦店家列表
- * @returns 
+ * Recommand — 精選惜食店家(橫向捲動)
  */
 function Recommand() {
   const navigation = useNavigation();
-  const stores = [
-    { id: 1, name: '商店1', image: require('../../images/store.jpg'), rating:3.2 },
-    { id: 2, name: '商店2', image: require('../../images/store.jpg'), rating:4.9 },
-    { id: 3, name: '商店3', image: require('../../images/store.jpg'), rating:5.0 },
-    { id: 4, name: '商店4', image: require('../../images/store.jpg'), rating:4.5 },
-    { id: 5, name: '商店5', image: require('../../images/store.jpg'), rating:4.4 },
-      ];
-  const handlePress = (id) =>{
-    navigation.navigate('店家', {id})
-  }
+  const handlePress = (id) => navigation.navigate(ROUTES.STORE, { id });
+
   return (
     <View>
-        <Text style={styles.heading}>精選店家</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {stores.map(store => (
-          <TouchableOpacity key={store.id} onPress={()=>handlePress(store.id)}>
-            <View key={store.id} style={styles.storeCard}>
-            <Image source={store.image} style={styles.storeImage} />
-            <Text style={styles.storeName}>{store.name}</Text>
+      <SectionHeading title="精選惜食店家" icon="leaf-outline" />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.list}
+      >
+        {featuredStores.map((store) => (
+          <Pressable
+            key={store.id}
+            onPress={() => handlePress(store.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${store.name},評分 ${store.rating}`}
+            style={({ pressed }) => [styles.storeCard, pressed && styles.pressed]}
+          >
+            <Image
+              source={store.image}
+              style={styles.storeImage}
+              accessible
+              accessibilityLabel={`${store.name} 店家照片`}
+            />
+            <Badge tone="accent" label={store.badge} style={styles.badge} />
+            <View style={styles.info}>
+              <AppText variant="subtitle" numberOfLines={1}>
+                {store.name}
+              </AppText>
+              <AppText variant="caption" color="muted" numberOfLines={1} style={styles.type}>
+                {store.type}
+              </AppText>
+              <RatingBadge rating={store.rating} appearance="plain" size="sm" style={styles.rating} />
             </View>
-          </TouchableOpacity>
+          </Pressable>
         ))}
-        </ScrollView>
+      </ScrollView>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      padding: 16,
-      backgroundColor: '#fff',
-    },
-    heading: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginVertical: 16,
-    },
-    storeCard: {
-      marginRight: 16,
-    },
-    storeImage: {
-      width: 150,
-      height: 150,
-      borderRadius: 8,
-    },
-    storeName: {
-      fontSize: 16,
-      marginTop: 8,
-    },
-  });
+  list: {
+    paddingBottom: spacing.sm,
+    columnGap: spacing.md,
+  },
+  storeCard: {
+    width: 180,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    ...shadow.soft,
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+  storeImage: {
+    width: '100%',
+    height: 110,
+    resizeMode: 'cover',
+  },
+  badge: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+  },
+  info: {
+    padding: spacing.md,
+    rowGap: 2,
+  },
+  type: {
+    marginTop: 2,
+  },
+  rating: {
+    marginTop: spacing.xs,
+  },
+});
 
-export default Recommand
+export default Recommand;
