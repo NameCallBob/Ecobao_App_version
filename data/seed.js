@@ -56,8 +56,8 @@ const notifications = [
 // 帳戶
 const account = {
   id: 'ECO-DEMO-0001', // 展示用假帳號 ID
-  name: '趙伯恩',
-  email: 'boen@ecobao.tw',
+  name: '林小綠',
+  email: 'demo.user@example.com',
   savedMeals: 42,
   co2Saved: '28.6 kg',
   image: require('../images/test.png'),
