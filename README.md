@@ -4,6 +4,16 @@
 
 本專案為一款以 Expo / React Native 打造的行動端作品集,展示完整的多分頁導覽架構、可重用元件庫,以及自訂的 **Eco-Fresh** 設計系統。
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="210" alt="首頁" />
+  <img src="docs/screenshots/store.png" width="210" alt="店家頁" />
+  <img src="docs/screenshots/cart.png" width="210" alt="購物車" />
+</p>
+
+<p align="center">
+  <sub>前端 mock 資料 · 無後端 · <code>npm install && npm run web</code> 即可在瀏覽器完整走查</sub>
+</p>
+
 ---
 
 ## 專案簡介
@@ -23,13 +33,32 @@
 
 | 類別 | 技術 |
 | --- | --- |
-| 框架 / Runtime | **Expo SDK 49**、React Native、React 18 |
-| 導覽 | **React Navigation 6**(Native Stack、Bottom Tabs、Drawer、Gesture Handler、Reanimated) |
-| 圖示 | **react-native-vector-icons**(Ionicons,active 實心 / inactive 線框) |
-| UI / 互動 | react-native-modal、react-native-modals、safe-area-context、react-native-screens |
+| 框架 / Runtime | **Expo SDK 49**、React Native 0.72、React 18 |
+| 導覽 | **React Navigation 6**(Stack + Bottom Tabs) |
+| 圖示 | **@expo/vector-icons**(Ionicons,active 實心 / inactive 線框) |
+| 手勢 / 版面 | react-native-gesture-handler(購物車左滑刪除)、safe-area-context、react-native-screens |
+| Web | react-native-web + Metro(`npm run web` 可直接在瀏覽器跑同一份程式碼) |
 | 設計系統 | 自訂 Eco-Fresh design tokens(色彩 / 間距 / 字級 / 陰影) |
+| 測試 | **Jest**(91 個測試,涵蓋 `lib/` 純邏輯、mock 資料與 design tokens) |
 
-> 資料層為純前端 mock,無任何後端連線,適合作為作品展示與 UI 走查。
+> 資料層為純前端 mock,無任何後端連線、無任何 API 金鑰,適合作為作品展示與 UI 走查。
+
+---
+
+## 架構總覽
+
+```
+App.js  ─ Stack(店家 / 我的訂單)＋ Bottom Tabs(首頁 · 瀏覽 · 購物車 · 通知 · 我的)
+   │
+   ├── pages/        畫面層:只負責組版與狀態(useState / useEffect)
+   ├── components/   元件層:ui/ 通用原子元件 + 各功能區塊元件
+   ├── lib/          邏輯層:純函式(價格、購物車、訂單、搜尋),不 import React Native
+   ├── data/seed.js  資料層:前端 mock,取代後端 API
+   └── theme/        Eco-Fresh design tokens(colors / spacing / typography)
+```
+
+分層的用意:**畫面不算數學**。折數、金額、購物車增刪、訂單排序、搜尋篩選全部收斂到 `lib/`,
+所以這些規則能在 Node 環境下被 Jest 直接測試,不需要啟動模擬器或渲染任何元件。
 
 ---
 
@@ -38,7 +67,7 @@
 | 畫面 | 功能重點 |
 | --- | --- |
 | **首頁 HomePage** | 搜尋列、精選店家橫向輪播、推薦與店家清單入口 |
-| **瀏覽 BrowsePage** | 依分類 / 條件探索所有惜食店家 |
+| **瀏覽 BrowsePage** | 兩欄店家格,搜尋框即時篩選店名 / 分類 / 優惠標籤,查無結果顯示空狀態 |
 | **店家 StorePage** | 店家資訊、評分、取餐時段、惜食菜單、商品詳情 Modal、加入購物車 |
 | **購物車 CartPage** | 品項列表、數量增減、金額小計與結帳入口 |
 | **訂單 OrderPages** | 進行中 / 已完成訂單,狀態追蹤(準備中 / 可取餐 / 已完成) |
@@ -75,10 +104,40 @@ npx expo start
 啟動後,以手機的 **Expo Go** App 掃描終端機 / 瀏覽器顯示的 QR code 即可執行。或使用:
 
 ```bash
+npm run web      # 於瀏覽器執行(不需模擬器,最快看到成品)
 npm run ios      # 開啟 iOS 模擬器
 npm run android  # 開啟 Android 模擬器
-npm run web      # 於瀏覽器執行
 ```
+
+需要一份可直接部署的靜態網頁時:
+
+```bash
+npm run export:web   # 產出 dist/(Metro web bundle)
+npm run serve:web    # 以本機靜態伺服器預覽 dist/
+```
+
+---
+
+## 如何跑測試
+
+```bash
+npm test          # 執行全部測試
+npm run test:watch
+```
+
+實測結果:**7 個測試檔、91 個測試全數通過**(Jest 29,約 1 秒)。
+
+測試覆蓋的是真正會算錯的地方,而不是湊數的 `expect(true)`:
+
+| 測試檔 | 內容 |
+| --- | --- |
+| `__tests__/pricing.test.js` | 台式折數換算(59/150 → 3.9 折)、省下金額 / 百分比、無折扣與髒資料的邊界 |
+| `__tests__/cart.test.js` | 加入同商品累加、數量夾在 1–99、數量歸零等同移除、小計 / 件數 / 累計省下金額、依店家分組、不可變更新 |
+| `__tests__/orders.test.js` | 訂單狀態分類、可取餐優先的穩定排序、單筆金額、已完成餐數統計 |
+| `__tests__/search.test.js` | 店名 / 分類 / 標籤搜尋、大小寫與空白處理、查無結果 |
+| `__tests__/seed.test.js` | mock 資料完整性:id 不重複、評分範圍、每項商品都有可顯示的折數、帳戶為假資料 |
+| `__tests__/theme.test.js` | design tokens 一致性:間距為 4 的倍數、字級遞增、行高 ≥ 字級、命中區 ≥ 44、route 名稱唯一 |
+| `__tests__/icons.test.js` | 掃描原始碼的 Ionicons 名稱是否真的存在(打錯字時畫面只會出現「?」方框,不會 build 失敗) |
 
 ---
 
@@ -103,6 +162,11 @@ app/
 │   ├── home/             # 首頁區塊(Search / Recommand / StoreList)
 │   ├── storeGoods/       # 店家菜單 / 商品 Modal
 │   └── account/          # 帳戶項目
+├── lib/                  # 純邏輯(可單元測試,無 React Native 相依)
+│   ├── pricing.js        # 折數 / 省下金額 / 金額格式化
+│   ├── cart.js           # 購物車增刪改、小計、惜食節省金額
+│   ├── orders.js         # 訂單狀態分類與排序
+│   └── search.js         # 店家 / 商品搜尋篩選
 ├── theme/                # Eco-Fresh design tokens
 │   ├── colors.js
 │   ├── spacing.js
@@ -110,6 +174,8 @@ app/
 │   └── index.js
 ├── data/
 │   └── seed.js           # 前端 mock 資料(剩食主題)
+├── __tests__/            # Jest 測試(91 個)
+├── docs/screenshots/     # README 使用的實機截圖
 ├── images/               # 店家 / 商品圖
 └── assets/               # App icon / splash
 ```
@@ -122,13 +188,26 @@ app/
 
 ---
 
-## 畫面示意(占位說明)
+## 畫面截圖
 
-> 以下為畫面示意描述,實際截圖可於 Expo Go 執行後補上。
+以下截圖皆由本專案的 web build(`npm run export:web`)實際執行後擷取,非設計稿。
 
-- **首頁** — 頂部翠綠搜尋列,下方「今日精選惜食」店家橫向卡片(顯示折數 badge 與取餐時段),再往下為分類推薦與完整店家清單。
-- **店家頁** — 店家封面圖與評分、營業 / 取餐時段資訊卡,惜食菜單以卡片列出原價刪除線與惜食價,點擊開啟商品詳情 Modal 加入購物車。
-- **帳戶頁** — 個人頭像與名稱,醒目呈現「已拯救 42 份餐點 · 累積減碳 28.6 kg」的惜食成就,下方為帳戶設定選項。
+| 首頁 | 店家頁 | 瀏覽 |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="240" alt="首頁:搜尋列、精選惜食店家橫向卡片、附近店家清單" /> | <img src="docs/screenshots/store.png" width="240" alt="店家頁:封面、評分、取餐時段、惜食菜單與折數" /> | <img src="docs/screenshots/browse.png" width="240" alt="瀏覽頁:惜食店家兩欄格與搜尋" /> |
+
+| 購物車 | 通知 | 帳戶 |
+| --- | --- | --- |
+| <img src="docs/screenshots/cart.png" width="240" alt="購物車:品項列、左滑刪除、合計與已省金額" /> | <img src="docs/screenshots/notify.png" width="240" alt="通知頁:取餐進度與惜食成就通知" /> | <img src="docs/screenshots/account.png" width="240" alt="帳戶頁:拯救餐數與累積減碳" /> |
+
+想自己跑一次:`npm install && npm run web`,瀏覽器就會開啟同一份 App(不需模擬器、不需後端)。
+
+---
+
+## 授權
+
+本專案為個人作品集展示用途,目前尚未附上授權條款(no LICENSE file)。
+如需引用或再利用,請先聯繫作者。
 
 ---
 
