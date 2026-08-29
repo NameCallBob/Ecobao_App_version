@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import { AppText, AppButton } from './ui';
 import { colors, radius, spacing } from '../theme';
+import { clampQuantity, MIN_QUANTITY, MAX_QUANTITY } from '../lib/cart';
 
 /**
  * QuantityButton — 數量 +/- 與加入購物車按鈕
@@ -10,10 +11,10 @@ import { colors, radius, spacing } from '../theme';
  * @param {function} onAdd            回傳加入的數量(選)
  */
 function QuantityButton({ setModalVisible, onAdd }) {
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(MIN_QUANTITY);
 
-  const increase = () => setQuantity((q) => q + 1);
-  const decrease = () => setQuantity((q) => (q > 1 ? q - 1 : q));
+  const increase = () => setQuantity((q) => clampQuantity(q + 1));
+  const decrease = () => setQuantity((q) => clampQuantity(q - 1));
 
   const addCart = () => {
     if (typeof onAdd === 'function') onAdd(quantity);
@@ -25,25 +26,34 @@ function QuantityButton({ setModalVisible, onAdd }) {
       <View style={styles.quantityContainer}>
         <Pressable
           onPress={decrease}
-          disabled={quantity <= 1}
+          disabled={quantity <= MIN_QUANTITY}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="減少數量"
-          style={({ pressed }) => [styles.stepper, pressed && styles.pressed, quantity <= 1 && styles.stepperDisabled]}
+          style={({ pressed }) => [
+            styles.stepper,
+            pressed && styles.pressed,
+            quantity <= MIN_QUANTITY && styles.stepperDisabled,
+          ]}
         >
-          <Icon name="remove" size={22} color={quantity <= 1 ? colors.disabledText : colors.primary} />
+          <Icon name="remove" size={22} color={quantity <= MIN_QUANTITY ? colors.disabledText : colors.primary} />
         </Pressable>
         <AppText variant="subtitle" style={styles.quantity}>
           {quantity}
         </AppText>
         <Pressable
           onPress={increase}
+          disabled={quantity >= MAX_QUANTITY}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="增加數量"
-          style={({ pressed }) => [styles.stepper, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.stepper,
+            pressed && styles.pressed,
+            quantity >= MAX_QUANTITY && styles.stepperDisabled,
+          ]}
         >
-          <Icon name="add" size={22} color={colors.primary} />
+          <Icon name="add" size={22} color={quantity >= MAX_QUANTITY ? colors.disabledText : colors.primary} />
         </Pressable>
       </View>
       <AppButton

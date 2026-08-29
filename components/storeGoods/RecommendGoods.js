@@ -19,7 +19,7 @@ function RecommendGoods({ products = [] }) {
 
   return (
     <View>
-      <SectionHeading title="精選惜食" icon="sparkles-outline" />
+      <SectionHeading title="精選惜食" icon="leaf-outline" />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

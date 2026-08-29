@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { View, FlatList, Pressable, Alert, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Swipeable } from 'react-native-gesture-handler';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import { ScreenContainer, SectionHeading, EmptyState, CartRow, AppButton, AppText } from '../../components/ui';
 import { cartItems as seedCart } from '../../data/seed';
 import { ROUTES } from '../../navigation/routes';
 import { colors, radius, spacing, shadow } from '../../theme';
+import { cartSummary, removeItem } from '../../lib/cart';
+import { formatCurrency } from '../../lib/pricing';
 
 /**
  * CartPage — 購物車:左滑刪除 + 固定結帳鈕
@@ -20,10 +22,10 @@ function CartPage() {
   }, []);
 
   const deleteItem = (id) => {
-    setData((prev) => (prev || []).filter((item) => item.id !== id));
+    setData((prev) => removeItem(prev, id));
   };
 
-  const total = (data || []).reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const { subtotal, savings, count } = cartSummary(data);
 
   const checkout = () => {
     if (!data || data.length === 0) return;
@@ -74,17 +76,22 @@ function CartPage() {
           <View style={styles.checkoutBar}>
             <View style={styles.totalRow}>
               <AppText variant="label" color="muted">
-                合計
+                合計 · {count} 件
               </AppText>
               <AppText variant="h3" color="accent">
-                NT${total}
+                {formatCurrency(subtotal)}
               </AppText>
+              {savings > 0 ? (
+                <AppText variant="caption" color="muted">
+                  已省 {formatCurrency(savings)}
+                </AppText>
+              ) : null}
             </View>
             <AppButton
               variant="secondary"
               size="lg"
               title="結帳"
-              icon="bag-check-outline"
+              icon="checkmark-circle-outline"
               onPress={checkout}
               style={styles.checkoutBtn}
             />

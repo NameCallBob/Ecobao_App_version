@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image, Modal, Pressable, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import { AppText, PriceTag } from '../ui';
 import QuantityButton from '../QuantityButton';
 import { colors, radius, spacing, shadow } from '../../theme';

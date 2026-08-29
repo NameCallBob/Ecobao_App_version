@@ -36,7 +36,7 @@ function EmptyState({ image, imageAccessibilityLabel, title, message, actionLabe
         </AppText>
       ) : null}
       {actionLabel ? (
-        <AppButton title={actionLabel} icon="storefront-outline" onPress={onAction} style={styles.action} />
+        <AppButton title={actionLabel} icon="basket-outline" onPress={onAction} style={styles.action} />
       ) : null}
     </View>
   );

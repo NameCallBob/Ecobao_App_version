@@ -34,16 +34,16 @@ const featuredStores = stores.slice(0, 5);
 
 // 訂單(進行中 / 已完成)
 const orders = [
-  { id: 1, name: '惜食麵包盲盒', price: 59, quantity: 2, store: '晨光烘焙坊', status: '準備中', image: mcImg },
-  { id: 2, name: '蔬果惜福袋', price: 39, quantity: 1, store: '日日蔬果舖', status: '可取餐', image: mcImg },
-  { id: 3, name: '主廚今日便當', price: 65, quantity: 2, store: '綠丘蔬食餐桌', status: '已完成', image: mcImg },
+  { id: 1, name: '惜食麵包盲盒', price: 59, originalPrice: 150, quantity: 2, store: '晨光烘焙坊', status: '準備中', image: mcImg },
+  { id: 2, name: '蔬果惜福袋', price: 39, originalPrice: 99, quantity: 1, store: '日日蔬果舖', status: '可取餐', image: mcImg },
+  { id: 3, name: '主廚今日便當', price: 65, originalPrice: 120, quantity: 2, store: '綠丘蔬食餐桌', status: '已完成', image: mcImg },
 ];
 
 // 購物車
 const cartItems = [
-  { id: 1, name: '惜食麵包盲盒', price: 59, quantity: 2, store: '晨光烘焙坊', image: mcImg },
-  { id: 2, name: '手作甜點拼盤', price: 79, quantity: 1, store: '暖心咖啡站', image: mcImg },
-  { id: 3, name: '主廚今日便當', price: 65, quantity: 2, store: '綠丘蔬食餐桌', image: mcImg },
+  { id: 1, name: '惜食麵包盲盒', price: 59, originalPrice: 150, quantity: 2, store: '晨光烘焙坊', image: mcImg },
+  { id: 2, name: '手作甜點拼盤', price: 79, originalPrice: 160, quantity: 1, store: '暖心咖啡站', image: mcImg },
+  { id: 3, name: '主廚今日便當', price: 65, originalPrice: 120, quantity: 2, store: '綠丘蔬食餐桌', image: mcImg },
 ];
 
 // 通知
@@ -55,7 +55,7 @@ const notifications = [
 
 // 帳戶
 const account = {
-  id: 'ECO-DEMO-0001',
+  id: 'ECO-DEMO-0001', // 展示用假帳號 ID
   name: '趙伯恩',
   email: 'boen@ecobao.tw',
   savedMeals: 42,

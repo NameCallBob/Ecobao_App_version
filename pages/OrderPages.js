@@ -5,6 +5,7 @@ import { ScreenContainer, SectionHeading, EmptyState, CartRow } from '../compone
 import { orders as seedOrders } from '../data/seed';
 import { ROUTES } from '../navigation/routes';
 import { spacing } from '../theme';
+import { sortOrders } from '../lib/orders';
 
 /**
  * OrderPages — 我的訂單:清單或空狀態
@@ -14,7 +15,8 @@ function OrderPages() {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    setData(seedOrders);
+    // 可取餐 → 準備中 → 已完成,讓需要行動的訂單排在最前
+    setData(sortOrders(seedOrders));
   }, []);
 
   const renderItem = ({ item }) => <CartRow item={item} />;

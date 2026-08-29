@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Image, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import RecommendGoods from '../components/storeGoods/RecommendGoods';
 import InfoModal from '../components/storeGoods/InfoModal';
 import Menu from '../components/storeGoods/Menu';

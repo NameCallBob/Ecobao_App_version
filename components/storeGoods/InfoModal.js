@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Modal, Pressable, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import { AppText, Divider, RatingBadge } from '../ui';
 import { colors, radius, spacing, shadow } from '../../theme';
 
@@ -44,7 +44,7 @@ function InfoModal({ modalVisible, setModalVisible, data }) {
           <Divider spacingV={spacing.md} />
           <Row icon="location-outline">{data.address}</Row>
           <Row icon="time-outline">打烊時間:{data.closingTime}</Row>
-          {data.pickup ? <Row icon="bag-handle-outline">取餐時段:{data.pickup}</Row> : null}
+          {data.pickup ? <Row icon="time-outline">取餐時段:{data.pickup}</Row> : null}
           <View style={styles.infoRow}>
             <Icon name="star-outline" size={22} color={colors.primary} style={styles.rowIcon} />
             <RatingBadge rating={data.rating} count={data.score} appearance="plain" />

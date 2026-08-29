@@ -5,6 +5,7 @@ import Search from '../components/home/Search';
 import LoadingScreen from '../components/LoadingScreen';
 import { ScreenContainer, SectionHeading, AppText, Badge, RatingBadge } from '../components/ui';
 import { stores } from '../data/seed';
+import { filterStores } from '../lib/search';
 import { ROUTES } from '../navigation/routes';
 import { colors, radius, spacing, shadow } from '../theme';
 
@@ -15,6 +16,9 @@ const BrowsePage = () => {
   const navigation = useNavigation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
+
+  const visibleStores = filterStores(data, query);
 
   const handlePress = (id) => navigation.navigate(ROUTES.STORE, { id });
 
@@ -60,16 +64,24 @@ const BrowsePage = () => {
         <LoadingScreen />
       ) : (
         <>
-          <Search title="探索惜食" />
-          <SectionHeading title="熱門惜食店家" icon="flame-outline" />
+          <Search title="探索惜食" value={query} onChangeText={setQuery} />
+          <SectionHeading
+            title={query ? `搜尋結果(${visibleStores.length})` : '熱門惜食店家'}
+            icon={query ? 'search-outline' : 'flame-outline'}
+          />
           <FlatList
-            data={data}
+            data={visibleStores}
             renderItem={renderCategory}
             keyExtractor={(item) => item.id.toString()}
             numColumns={2}
             columnWrapperStyle={styles.columnWrapper}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <AppText variant="body" color="muted" style={styles.empty}>
+                找不到符合「{query}」的惜食店家。
+              </AppText>
+            }
           />
         </>
       )}
@@ -80,6 +92,10 @@ const BrowsePage = () => {
 const styles = StyleSheet.create({
   list: {
     paddingBottom: spacing['2xl'],
+  },
+  empty: {
+    marginTop: spacing.lg,
+    textAlign: 'center',
   },
   columnWrapper: {
     justifyContent: 'space-between',

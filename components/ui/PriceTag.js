@@ -2,7 +2,8 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import AppText from './AppText';
 import Badge from './Badge';
-import { colors, spacing } from '../../theme';
+import { spacing } from '../../theme';
+import { formatCurrency, formatDiscount } from '../../lib/pricing';
 
 /**
  * PriceTag — 剩食優惠價顯示
@@ -20,14 +21,6 @@ const SIZE = {
   lg: { price: 'h2', original: 'body' },
 };
 
-function formatDiscount(price, original) {
-  if (!original || original <= 0 || price >= original) return null;
-  // 台式折數:price/original * 10,四捨五入到 1 位
-  const tenths = Math.round((price / original) * 100) / 10;
-  const label = Number.isInteger(tenths) ? `${tenths}` : `${tenths}`;
-  return `${label} 折`;
-}
-
 function PriceTag({
   price,
   originalPrice,
@@ -44,13 +37,11 @@ function PriceTag({
   return (
     <View style={[styles.row, align === 'center' && styles.center, style]}>
       <AppText variant={s.price} color="accent">
-        {currency}
-        {price}
+        {formatCurrency(price, currency)}
       </AppText>
       {hasOriginal ? (
         <AppText variant={s.original} color="muted" style={styles.original}>
-          {currency}
-          {originalPrice}
+          {formatCurrency(originalPrice, currency)}
         </AppText>
       ) : null}
       {discount ? <Badge tone="accent" appearance="soft" label={discount} style={styles.badge} /> : null}

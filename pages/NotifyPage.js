@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@expo/vector-icons/Ionicons';
 import { ScreenContainer, SectionHeading, AppText, Card } from '../components/ui';
 import { notifications } from '../data/seed';
 import { colors, radius, spacing } from '../theme';
